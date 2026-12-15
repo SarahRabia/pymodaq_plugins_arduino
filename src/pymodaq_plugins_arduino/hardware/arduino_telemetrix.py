@@ -1,19 +1,12 @@
 import numbers
 from threading import Lock, Event
 
-from pyvisa import ResourceManager
+from serial.tools import list_ports
 from telemetrix import telemetrix
 
 lock = Lock()
 
-VISA_rm = ResourceManager()
-COM_PORTS = []
-for name, rinfo in VISA_rm.list_resources_info().items():
-    if rinfo.alias is not None:
-        COM_PORTS.append(rinfo.alias)
-    else:
-        COM_PORTS.append(name)
-
+COM_PORTS = [port.device for port in list_ports.comports()]
 
 class Arduino(telemetrix.Telemetrix):
     COM_PORTS = COM_PORTS
