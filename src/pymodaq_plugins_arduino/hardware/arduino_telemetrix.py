@@ -94,10 +94,8 @@ class Arduino(telemetrix.Telemetrix):
     # Stepper motor methods
     def initialize_stepper_motor(self, pulse_pin, direction_pin, enable_pin=7):
         """ Initialize the stepper motor with the given pins """
-        self.stepper_motor = self.set_pin_mode_stepper(interface=1, pin1=pulse_pin, pin2=direction_pin)
-        self.enable = enable_pin
-        self.set_pin_mode_digital_output(self.enable)  # Set the enable pin as digital output
-        self.digital_write(self.enable, 1)  # Disable the motor driver to avoid electrical consumption
+        self.stepper_motor = self.set_pin_mode_stepper(interface=8, pin1=4, pin2=6, pin3=5, pin4=7)
+        self.stepper_disable_outputs(self.stepper_motor)  # Disable the motor driver to avoid electrical consumption
         self.stepper_set_current_position(self.stepper_motor, 0)  # Set the current position to 0
 
     def move_stepper_to_position(self, position: float, max_speed=200, acceleration=400):
@@ -107,19 +105,18 @@ class Arduino(telemetrix.Telemetrix):
         self.stepper_set_max_speed(self.stepper_motor, max_speed)
         self.stepper_set_acceleration(self.stepper_motor, acceleration)
         self.stepper_move_to(self.stepper_motor, int(position))
-        self.digital_write(self.enable, 0)  # Enable the motor driver
+        self.stepper_enable_outputs(self.stepper_motor)
         self.stepper_run(self.stepper_motor, completion_callback=self._stepper_move_completed)
 
     def _stepper_move_completed(self, data):
         """ Called by Telemetrix when the motor has reached its target """
-        self.digital_write(self.enable, 1)  # Disable the motor driver to avoid electrical consumption
+        self.stepper_disable_outputs(self.stepper_motor)
 
     def stop_stepper(self):
         """ Stop the stepper motor immediately and disable its driver """
         if self.stepper_motor is not None:
             self.stepper_stop(self.stepper_motor)
-            self.digital_write(self.enable, 1)  # Disable the motor driver to avoid electrical consumption
-
+            self.stepper_disable_outputs(self.stepper_motor)
     def get_stepper_position(self):
         """ Retrieve the current position of the stepper motor """
         position_event = Event()
